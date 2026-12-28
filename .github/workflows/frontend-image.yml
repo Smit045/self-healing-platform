@@ -1,0 +1,64 @@
+name: Frontend image
+
+on:
+  pull_request:
+    paths: ["src/frontend/**", ".github/workflows/frontend-image.yml"]
+  push:
+    branches: [main]
+    paths: ["src/frontend/**", ".github/workflows/frontend-image.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, scan, sign
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write   # push to GHCR
+      id-token: write   # keyless signing with GitHub's identity
+    env:
+      PUBLISH: ${{ github.event_name != 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/frontend:${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: docker build -t "$IMAGE" src/frontend
+
+      - name: Install Trivy
+        run: curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
+
+      - name: Scan image
+        run: trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE"
+
+      - name: Log in to GHCR
+        if: env.PUBLISH == 'true'
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Push
+        if: env.PUBLISH == 'true'
+        run: |
+          docker push "$IMAGE"
+          echo "DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE")" >> "$GITHUB_ENV"
+
+      - name: Generate SBOM
+        if: env.PUBLISH == 'true'
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ env.DIGEST }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - uses: sigstore/cosign-installer@v3
+        if: env.PUBLISH == 'true'
+
+      - name: Sign image and attach SBOM
+        if: env.PUBLISH == 'true'
+        run: |
+          cosign sign --yes "$DIGEST"
+          cosign attest --yes --type spdxjson --predicate sbom.spdx.json "$DIGEST"
