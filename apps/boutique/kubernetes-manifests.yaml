@@ -500,7 +500,7 @@ spec:
                 - ALL
             privileged: false
             readOnlyRootFilesystem: true
-          image: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend:v0.10.8
+          image: ghcr.io/smit045/frontend@sha256:8fdaf771c15a3e5be1fcd720e0edc10a7e0a76a3d3190aa19ef3e69cb340c269
           ports:
           - containerPort: 8080
           readinessProbe:
