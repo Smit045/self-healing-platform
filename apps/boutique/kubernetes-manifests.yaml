@@ -474,7 +474,7 @@ metadata:
   labels:
     app: frontend
 spec:
-  replicas: 3
+  replicas: 
   selector:
     matchLabels:
       app: frontend
@@ -500,7 +500,7 @@ spec:
                 - ALL
             privileged: false
             readOnlyRootFilesystem: true
-          image: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend:v0.10.8
+          image: ghcr.io/smit045/frontend:c185f9d
           ports:
           - containerPort: 8080
           readinessProbe:
