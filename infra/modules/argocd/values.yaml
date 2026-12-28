@@ -1,0 +1,8 @@
+configs:
+  params:
+    # Insecure HTTP is suitable for local-only access.
+    "server.insecure": true
+
+dex:
+  # SSO is not configured for this local installation.
+  enabled: false
