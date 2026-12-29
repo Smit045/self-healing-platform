@@ -473,8 +473,7 @@ metadata:
   name: frontend
   labels:
     app: frontend
-spec:
-  replicas: 
+spec: 
   selector:
     matchLabels:
       app: frontend
