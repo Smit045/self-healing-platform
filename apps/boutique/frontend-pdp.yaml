@@ -1,0 +1,9 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: frontend
+spec:
+  minAvailable: 1        # never drop below one running frontend pod during maintenance
+  selector:
+    matchLabels:
+      app: frontend

@@ -474,7 +474,6 @@ metadata:
   labels:
     app: frontend
 spec:
-  spec:
   strategy:
     canary:
       steps:
