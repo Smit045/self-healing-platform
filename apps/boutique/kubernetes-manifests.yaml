@@ -467,13 +467,22 @@ kind: ServiceAccount
 metadata:
   name: emailservice
 ---
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: frontend
   labels:
     app: frontend
-spec: 
+spec:
+  spec:
+  strategy:
+    canary:
+      steps:
+        - setWeight: 25          # send ~25% of pods to the new version
+        - pause: {duration: 60s} # watch it for a minute
+        - setWeight: 50
+        - pause: {duration: 60s}
+        - setWeight: 100 
   selector:
     matchLabels:
       app: frontend
